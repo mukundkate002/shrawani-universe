@@ -1,1 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Universe Called Shrawani 🌻</title>
+  <meta name="description" content="Some people enter our lives as colleagues, but quietly become home." />
+  <meta property="og:title" content="A Little Universe Called Shrawani 🌻" />
+  <meta property="og:description" content="Somewhere between ordinary conversations and unexpected moments, destiny gifted me a friendship I will always cherish." />
+  <meta name="theme-color" content="#071022" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071022'/%3E%3Ccircle cx='44' cy='20' r='10' fill='%23dce6f7'/%3E%3Ccircle cx='26' cy='38' r='13' fill='%23f6c431'/%3E%3Ccircle cx='26' cy='38' r='6.5' fill='%234e2f16'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@600;700&family=Noto+Serif+Devanagari:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --midnight: #071022;
+      --navy-card: rgba(11, 24, 51, 0.76);
+      --moon-silver: #dce6f7;
+      --sunflower: #f6c431;
+      --rose-red: #b91c3b;
+      --blush: #f3b8c8;
+      --lily: #fbf9f5;
+      --champagne: #e6c587;
+      --serif: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+      --script: 'Dancing Script', cursive;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--midnight); color: var(--lily);
+      font-family: var(--sans); overflow-x: hidden; scroll-behavior: smooth;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .serif { font-family: var(--serif); }
+    .script { font-family: var(--script); }
+    #scene-wrap {
+      position: fixed; inset: 0; z-index: 1; pointer-events: auto;
+      background: radial-gradient(circle at 78% 18%, rgba(220,230,247,0.16), transparent 34%), linear-gradient(180deg, #050c1b, #0b1833 65%, #061022);
+    }
+    #scene-canvas { width: 100%; height: 100%; display: block; }
+    .nav-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 0.8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      background: rgba(7, 16, 34, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(220, 230, 247, 0.12);
+    }
+    .brand { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.45rem; }
+    .nav-links { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .nav-link {
+      font-size: 0.8rem; padding: 0.42rem 0.75rem; border-radius: 999px;
+      color: rgba(220, 230, 247, 0.8); transition: 0.2s;
+    }
+    .nav-link.active, .nav-link:hover {
+      color: #fff; background: rgba(230, 197, 135, 0.2); box-shadow: inset 0 0 0 1px rgba(230, 197, 135, 0.4);
+    }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.42rem 0.78rem; border-radius: 999px;
+      border: 1px solid rgba(230, 197, 135, 0.4); background: rgba(220, 230, 247, 0.08);
+      color: var(--lily); font-size: 0.76rem;
+    }
+    .menu-btn { display: none; }
+    .drawer {
+      position: fixed; top: 3.7rem; left: 0.75rem; right: 0.75rem; z-index: 60;
+      padding: 0.9rem; border-radius: 18px; background: rgba(8, 17, 36, 0.97);
+      border: 1px solid rgba(220, 230, 247, 0.18); display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem;
+    }
+    .drawer.open { display: grid; }
+    @media (max-width: 1020px) {
+      .nav-links { display: none; }
+      .menu-btn { display: inline-flex; }
+    }
+    main#app-root {
+      position: relative; z-index: 10; min-height: 100vh;
+      max-width: 1120px; margin: 0 auto; padding: 5.5rem 1rem 4rem;
+      pointer-events: none;
+    }
+    .interactive { pointer-events: auto; }
+    .glass {
+      background: var(--navy-card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(220, 230, 247, 0.16); border-radius: 20px;
+      box-shadow: 0 22px 55px rgba(3, 8, 20, 0.65); padding: 1.5rem;
+      margin-bottom: 1.4rem; pointer-events: auto;
+    }
+    .kicker {
+      display: block; text-transform: uppercase; letter-spacing: 0.2em;
+      font-size: 0.72rem; color: var(--champagne); margin-bottom: 0.45rem;
+    }
+    h1.title { font-family: var(--serif); font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 0.75rem; }
+    h2.sub { font-family: var(--serif); font-size: clamp(1.45rem, 3.4vw, 2.2rem); margin: 0 0 0.75rem; }
+    .shayari {
+      font-family: var(--serif); font-size: clamp(1.06rem, 2.4vw, 1.32rem); line-height: 1.85;
+      color: var(--moon-silver); white-space: pre-line; margin: 0.8rem 0;
+      border-left: 2px solid rgba(230, 197, 135, 0.6); padding: 0.65rem 1rem;
+      background: linear-gradient(90deg, rgba(230, 197, 135, 0.09), transparent); border-radius: 0 12px 12px 0;
+    }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.78rem 1.45rem; border-radius: 999px;
+      border: 1px solid rgba(230, 197, 135, 0.55);
+      background: linear-gradient(135deg, rgba(246, 196, 49, 0.22), rgba(185, 28, 59, 0.2));
+      color: var(--lily); font-size: 0.92rem; font-weight: 500; transition: 0.2s;
+    }
+    .pill:hover { border-color: var(--sunflower); transform: translateY(-1px); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .hero-bottom { min-height: calc(100vh - 9.5rem); display: flex; align-items: flex-end; justify-content: center; }
+    .ivory-paper {
+      background: linear-gradient(180deg, #fcf8ee, #f4ead6); color: #162034;
+      border: 2px solid rgba(196, 160, 96, 0.6); border-radius: 18px; padding: clamp(1.3rem, 4vw, 2.7rem);
+      pointer-events: auto;
+    }
+    .clock-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.8rem; margin: 1.25rem 0; }
+    .clock-box {
+      padding: 1rem 0.6rem; border-radius: 14px; text-align: center;
+      background: rgba(220, 230, 247, 0.07); border: 1px solid rgba(220, 230, 247, 0.22);
+    }
+    .clock-num { font-family: var(--serif); font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 700; color: #eef4ff; }
+    .map-box {
+      position: relative; min-height: 310px; border-radius: 16px; overflow: hidden;
+      background: radial-gradient(circle at 22% 40%, rgba(21,71,130,0.6), transparent 55%), linear-gradient(145deg, #08152e, #162a48);
+      border: 1px solid rgba(220,230,247,0.18);
+    }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -50%); padding: 0.35rem 0.68rem; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 600; border: 2px solid var(--champagne); background: #0b1833; color: #fff;
+    }
+    .map-pin.active { background: var(--sunflower); color: #071022; border-color: #fff; }
+    @media print {
+      .nav-bar, #scene-wrap, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .ivory-paper { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scene-wrap"><canvas id="scene-canvas"></canvas></div>
 
+  <header class="nav-bar">
+    <a href="#/" class="brand">🌻 <span>Shrawani&apos;s Universe</span></a>
+    <nav class="nav-links" id="nav-links"></nav>
+    <div style="display:flex;gap:0.45rem;align-items:center;">
+      <button type="button" class="icon-btn" id="sound-btn">🔇 Ocean Sound</button>
+      <button type="button" class="icon-btn menu-btn" id="menu-btn">☰ Menu</button>
+    </div>
+  </header>
+  <div class="drawer" id="mobile-drawer"></div>
+
+  <main id="app-root"></main>
+
+  <script type="module">
+    const ROUTES = [
+      { path: '/', label: 'Bouquet' },
+      { path: '/our-story', label: 'Our Beginning' },
+      { path: '/her-world', label: 'Your World' },
+      { path: '/konkan-dreams', label: 'Happy Place' },
+      { path: '/flower-garden', label: 'Flowers' },
+      { path: '/my-letter', label: 'My Letter' },
+      { path: '/future-memories', label: 'Places Ahead' },
+      { path: '/our-universe', label: 'Our Universe' }
+    ];
+
+    const FOODS = [
+      { id: 'manchurian', name: 'Vegetable Manchurian', sub: 'Crisp, savoury & comforting', note: 'Rich garlic-soy glaze, crisp golden bites and pure happiness on a plate.', color: '#d96432' },
+      { id: 'pizza', name: 'Homemade Pizza', sub: 'Warm crust & melted cheese', note: 'Golden crust, vibrant toppings and the warmth of homemade comfort.', color: '#e89b3c' },
+      { id: 'alani', name: 'Chicken Alani Bhaat', sub: 'Soulful, golden & aromatic', note: 'Light, fragrant broth paired with steaming rice—pure coastal warmth.', color: '#f0b949' },
+      { id: 'chicken-soup', name: 'Chicken Soup', sub: 'Soothing & nostalgic', note: 'A steaming bowl that feels like a gentle hug on quiet evenings.', color: '#e0a96d' },
+      { id: 'mutton-soup', name: 'Mutton Soup', sub: 'Rich & slow-simmered', note: 'Slow-cooked spices and hearty flavour—deeply nourishing and unforgettable.', color: '#b9483b' },
+      { id: 'homemade', name: 'Homemade Delicacies', sub: 'Made with care & warmth', note: 'A meal made with love at home outshines any five-star dish in the world.', color: '#d89f5c' }
+    ];
+
+    const ART_GALLERIES = [
+      { id: 'sketching', title: 'Sketching & Paper Stories', skills: ['Sketching', 'Line Art', 'Shading'], text: 'Every pencil stroke carries patience, observation and a quiet magic only an artist sees.' },
+      { id: 'crafts', title: 'Art, Crafts & Decorations', skills: ['Art & Crafts', 'Decorations', 'Festive Spaces'], text: 'Turning ordinary corners and little pieces into warm, memorable works of beauty.' },
+      { id: 'nailart', title: 'Nail Art & Fine Detail', skills: ['Nail Art', 'Tiny Patterns', 'Colour Harmony'], text: 'Intricate miniature artistry—steady hands, creative palettes and unmistakable style.' },
+      { id: 'dancing', title: 'Dancing & Pure Expression', skills: ['Dancing', 'Rhythm', 'Grace'], text: 'Bringing warmth, joy and effortless life to every moment you step into.' }
+    ];
+
+    const FLOWERS = [
+      { id: 'sunflower', name: 'Sunflower', color: '#f6c431', quality: 'Your Positivity & Light', note: 'Just like a sunflower turns toward the light, your warmth and positivity quietly brighten the days of everyone lucky enough to know you.' },
+      { id: 'red-rose', name: 'Red Rose', color: '#b91c3b', quality: 'Your Strength & Courage', note: 'Deep, resilient, and unwavering—you meet responsibilities and silent storms with remarkable courage and dignity.' },
+      { id: 'white-lily', name: 'White Lily', color: '#fbf9f5', quality: 'Your Beautiful Heart & Sincerity', note: 'Pure, thoughtful, and sincere—there is a quiet grace in how genuinely you wish well for the people around you.' },
+      { id: 'pink-rose', name: 'Pink Rose', color: '#f3b8c8', quality: 'Your Kindness & Care', note: 'Gentle and deeply caring—the thoughtful ways you look after your family and friends reflect one of the softest, kindest hearts.' },
+      { id: 'babys-breath', name: "Baby's Breath", color: '#dce6f7', quality: 'The Little Things You Do', note: 'Like delicate blossoms that hold an entire bouquet together, it is the small, everyday things you do that mean the most.' }
+    ];
+
+    const PROMISES = [
+      "I'll always celebrate your happiness.",
+      "I'll always respect your dreams and individuality.",
+      'You never have to hide your difficult days from me.',
+      'Your achievements will always make me proud.',
+      "I'll listen even when you don't know how to explain what's bothering you.",
+      "I'll remind you of your worth whenever you forget it.",
+      "I'll support your little creative dreams and big ambitions.",
+      "I'll always wish for your happiness, peace and success."
+    ];
+
+    const LETTER = [
+      'Dear Shrawani,',
+      "I don't know whether I've ever expressed this properly, but I want you to know how much you mean to me.",
+      'Life introduces us to so many people. Some stay for a season, some for a reason, and some become such an important part of our lives that imagining ordinary days without them feels incomplete.',
+      'You are that person for me.',
+      'We started as colleagues at TCS, back in March 2022. Who knew that a simple beginning would turn into a connection I would cherish so deeply?',
+      'I admire you more than I probably say.',
+      "I admire the way you work, the way you take responsibility, the way you care for your family, the way you explore your creativity and the way you continue smiling even when life isn't always easy.",
+      'I know that sometimes you carry more than you let people see.',
+      "I may not be able to solve every problem or make every difficult day disappear, but I want you to know that you don't have to pretend to be strong all the time around me.",
+      'You deserve someone who listens without judging, supports without expecting anything in return, celebrates your smallest achievements and stands beside you when things get difficult.',
+      'I want to be that dependable person in your life.',
+      'Sometimes like a brother, sometimes with the protective care of a parent, sometimes like a friend who understands your silence, and always as someone who genuinely wants to see you happy.',
+      "Not because I have to. Not because I expect anything. But because you matter.",
+      'I hope you keep performing brilliantly, keep creating your blogs, keep sketching, dancing, decorating, exploring beaches, enjoying your favourite food and discovering beautiful things.',
+      'And whenever life becomes overwhelming, remember that you have someone who is genuinely cheering for you.',
+      'Thank you for becoming such a beautiful part of my life.',
+      'You are not just a friend I met at work.',
+      'You are family I found along the way.',
+      'With all the care, respect and friendship in my heart,',
+      'Your forever bestest friend. ❤️'
+    ];
+
+    const DESTINATIONS = [
+      { id: 'coves', title: 'Peaceful Konkan Beaches', region: 'Quiet Horizons', x: 24, y: 28, note: 'Unrushed mornings along serene shorelines where only the tide keeps time.' },
+      { id: 'sunsets', title: 'Beautiful Coastal Sunsets', region: 'Amber Skies', x: 42, y: 44, note: 'Watching the sun melt into the Arabian Sea while the sky paints itself in gold.' },
+      { id: 'food', title: 'Beachside Food Experiences', region: 'Flavours by the Shore', x: 58, y: 34, note: 'Sharing warm local delicacies and comforting favourites with salty sea breeze.' },
+      { id: 'explore', title: 'Exploring New Destinations', region: 'Unwritten Chapters', x: 74, y: 52, note: 'Discovering new coastlines, scenic roads and viewpoints waiting to become stories.' },
+      { id: 'waves', title: 'Enjoying the Sound of Waves', region: 'Pure Calm', x: 35, y: 66, note: 'Sitting beside the water under an open sky, letting every worry wash away.' },
+      { id: 'travel', title: 'Creating Travel Memories', region: 'Stories & Frames', x: 65, y: 76, note: 'Moments, laughter and photographs ready for your camera and travel blogs.' }
+    ];
+
+    // --- Opt-in Web Audio Ocean Synthesizer ---
+    const audioState = { ctx: null, master: null, timer: null, on: false };
+    function toggleAudio() {
+      const btn = document.getElementById('sound-btn');
+      if (audioState.on) {
+        clearInterval(audioState.timer);
+        if (audioState.ctx) { audioState.ctx.close().catch(() => {}); }
+        audioState.ctx = null; audioState.on = false;
+        btn.textContent = '🔇 Ocean Sound';
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 1.8);
+      master.connect(ctx.destination);
+
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        d[i] = (last + 0.02 * w) / 1.02;
+        last = d[i];
+        d[i] *= 0.25;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.12;
+      const lg = ctx.createGain(); lg.gain.value = 220;
+      lfo.connect(lg); lg.connect(lp.frequency);
+      src.connect(lp); lp.connect(master);
+      src.start(); lfo.start();
+
+      audioState.ctx = ctx; audioState.master = master; audioState.on = true;
+      btn.textContent = '🔊 Ocean On';
+    }
+    document.getElementById('sound-btn').addEventListener('click', toggleAudio);
+
+    // --- State ---
+    const state = {
+      route: '/',
+      bouquetPhase: 'bouquet', // bouquet -> note -> universe
+      foodIdx: 0,
+      artIdx: 0,
+      nightMix: 0.35,
+      ripples: 0,
+      flowerIdx: 0,
+      openedPromises: new Set([0]),
+      letterOpen: false,
+      destIdx: 0
+    };
+
+    // --- 3D Scene Manager (Three.js via jsDelivr ESM with graceful fallback) ---
+    let sceneMode = 'bouquet';
+    let konkanUpdate = null;
+
+    async function init3D() {
+      const canvas = document.getElementById('scene-canvas');
+      try {
+        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
+        camera.position.set(0, 0.4, 5.6);
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        const groups = {
+          bouquet: new THREE.Group(),
+          beach: new THREE.Group(),
+          konkan: new THREE.Group()
+        };
+        Object.values(groups).forEach((g) => scene.add(g));
+
+        // Lights
+        scene.add(new THREE.AmbientLight(0xfff0dc, 0.65));
+        const keyLight = new THREE.DirectionalLight(0xffe1b8, 1.9);
+        keyLight.position.set(3, 8, 6);
+        scene.add(keyLight);
+
+        // Helpers to build 3D flowers
+        function makeSunflower(scale = 1) {
+          const g = new THREE.Group();
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x2d5a3c }));
+          stem.position.y = -1.1; g.add(stem);
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.14, 20), new THREE.MeshStandardMaterial({ color: 0x3c220e, roughness: 0.9 }));
+          disc.rotation.x = Math.PI / 2; g.add(disc);
+          const pMat = new THREE.MeshStandardMaterial({ color: 0xf6c431, roughness: 0.55, side: THREE.DoubleSide });
+          for (let i = 0; i < 20; i++) {
+            const holder = new THREE.Group();
+            holder.rotation.z = (i / 20) * Math.PI * 2;
+            const petal = new THREE.Mesh(new THREE.SphereGeometry(1, 7, 7), pMat);
+            petal.position.set(0, 0.6, 0.02); petal.rotation.x = 0.25; petal.scale.set(0.15, 0.55, 0.04);
+            holder.add(petal); g.add(holder);
+          }
+          g.scale.setScalar(scale);
+          return g;
+        }
+        function makeRose(colorHex, scale = 1) {
+          const g = new THREE.Group();
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2, 8), new THREE.MeshStandardMaterial({ color: 0x275235 }));
+          stem.position.y = -1; g.add(stem);
+          const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6, side: THREE.DoubleSide });
+          for (let r = 0; r < 3; r++) {
+            const count = 5 + r * 3;
+            for (let i = 0; i < count; i++) {
+              const h = new THREE.Group(); h.rotation.y = (i / count) * Math.PI * 2 + r * 0.4;
+              const p = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), mat);
+              p.position.set(0, 0.12 - r * 0.03, 0.1 + r * 0.09); p.rotation.x = 0.3 + r * 0.25;
+              p.scale.set(0.15 + r * 0.05, 0.2 + r * 0.05, 0.04);
+              h.add(p); g.add(h);
+            }
+          }
+          g.scale.setScalar(scale);
+          return g;
+        }
+        function makeLily(colorHex, scale = 1) {
+          const g = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, side: THREE.DoubleSide });
+          for (let i = 0; i < 6; i++) {
+            const h = new THREE.Group(); h.rotation.y = (i / 6) * Math.PI * 2;
+            const p = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), mat);
+            p.position.set(0, 0.2, 0.25); p.rotation.x = 0.9; p.scale.set(0.15, 0.5, 0.03);
+            h.add(p); g.add(h);
+          }
+          g.scale.setScalar(scale);
+          return g;
+        }
+        function makeBabysBreath(scale = 1) {
+          const g = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({ color: 0xfbf9f5, emissive: 0xdce6f7, emissiveIntensity: 0.2 });
+          for (let i = 0; i < 20; i++) {
+            const a = i * 2.4; const r = 0.08 + Math.sqrt(i / 20) * 0.36;
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), mat);
+            m.position.set(Math.cos(a) * r, (Math.sin(i * 1.7) + 1) * 0.15, Math.sin(a) * r);
+            g.add(m);
+          }
+          g.scale.setScalar(scale);
+          return g;
+        }
+
+        // --- 1. BOUQUET GROUP ---
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.3, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xe6d4ba, roughness: 0.85, side: THREE.DoubleSide }));
+        cone.position.y = -1.25; cone.rotation.x = Math.PI; groups.bouquet.add(cone);
+        const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.07, 10, 20), new THREE.MeshStandardMaterial({ color: 0xb91c3b }));
+        ribbon.position.y = -1.55; ribbon.rotation.x = Math.PI / 2; groups.bouquet.add(ribbon);
+
+        const s1 = makeSunflower(0.95); s1.position.set(0, 0.85, 0.2); groups.bouquet.add(s1);
+        const s2 = makeSunflower(0.75); s2.position.set(-0.92, 0.5, 0.3); s2.rotation.y = 0.35; groups.bouquet.add(s2);
+        const s3 = makeSunflower(0.75); s3.position.set(0.92, 0.48, 0.25); s3.rotation.y = -0.35; groups.bouquet.add(s3);
+        const r1 = makeRose(0xb91c3b, 1.15); r1.position.set(-0.46, 0.35, 0.68); r1.rotation.x = 0.4; groups.bouquet.add(r1);
+        const r2 = makeRose(0xa31531, 1.1); r2.position.set(0.5, 0.32, 0.7); r2.rotation.x = 0.4; groups.bouquet.add(r2);
+        const r3 = makeRose(0xf3b8c8, 1.0); r3.position.set(-0.85, -0.05, 0.66); r3.rotation.x = 0.45; groups.bouquet.add(r3);
+        const r4 = makeRose(0xf3b8c8, 1.0); r4.position.set(0.85, -0.05, 0.66); r4.rotation.x = 0.45; groups.bouquet.add(r4);
+        const l1 = makeLily(0xfbf9f5, 0.9); l1.position.set(-0.52, 1.0, -0.15); groups.bouquet.add(l1);
+        const l2 = makeLily(0xf8ccd8, 0.9); l2.position.set(0.54, 0.96, -0.15); groups.bouquet.add(l2);
+        const bb1 = makeBabysBreath(1); bb1.position.set(-1.12, 0.25, 0.2); groups.bouquet.add(bb1);
+        const bb2 = makeBabysBreath(1); bb2.position.set(1.12, 0.25, 0.2); groups.bouquet.add(bb2);
+
+        // Floating petals shared
+        const petalGroup = new THREE.Group();
+        const petalColors = [0xf6c431, 0xb91c3b, 0xf3b8c8, 0xfbf9f5];
+        const petals = [];
+        for (let i = 0; i < 70; i++) {
+          const p = new THREE.Mesh(
+            new THREE.SphereGeometry(0.06, 5, 5),
+            new THREE.MeshBasicMaterial({ color: petalColors[i % 4] })
+          );
+          p.scale.set(1, 1.4, 0.2);
+          p.position.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 8);
+          petals.push({ mesh: p, speed: 0.25 + Math.random() * 0.4 });
+          petalGroup.add(p);
+        }
+        scene.add(petalGroup);
+
+        // --- 2. MOONLIT BEACH & 3. KONKAN SHARED OCEAN SHADER ---
+        function buildStars(parent) {
+          const geo = new THREE.BufferGeometry();
+          const pts = [];
+          for (let i = 0; i < 1200; i++) {
+            pts.push((Math.random() - 0.5) * 95, 3 + Math.random() * 35, -15 - Math.random() * 45);
+          }
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+          const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xdce6f7, size: 0.16 }));
+          parent.add(stars);
+        }
+        function buildPalm(x, z, lean) {
+          const pg = new THREE.Group();
+          pg.position.set(x, -0.45, z); pg.rotation.z = lean;
+          for (let i = 0; i < 5; i++) {
+            const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.9, 7), new THREE.MeshStandardMaterial({ color: 0x3c2b1e }));
+            seg.position.set(Math.sin(i * 0.15) * 0.2, i * 0.8, 0); pg.add(seg);
+          }
+          for (let f = 0; f < 6; f++) {
+            const fh = new THREE.Group(); fh.position.set(0.3, 4.1, 0); fh.rotation.y = (f / 6) * Math.PI * 2;
+            const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshStandardMaterial({ color: 0x1d442d }));
+            leaf.position.set(0, -0.05, 1.0); leaf.rotation.x = 0.5; leaf.scale.set(0.26, 0.04, 1.2);
+            fh.add(leaf); pg.add(fh);
+          }
+          return pg;
+        }
+
+        const oceanUniforms = {
+          uTime: { value: 0 },
+          uNightMix: { value: 1.0 },
+          uRipple: { value: new THREE.Vector3(0, -10, 10) }
+        };
+        const oceanMat = new THREE.ShaderMaterial({
+          uniforms: oceanUniforms,
+          transparent: true,
+          vertexShader: `
+            uniform float uTime; varying vec2 vUv; varying vec3 vWp; varying float vEl;
+            void main() {
+              vUv = uv; vec3 p = position;
+              p.z += sin(p.x * 0.45 + uTime * 1.2) * 0.13 + cos(p.y * 0.55 + uTime * 0.9) * 0.1;
+              vEl = p.z; vec4 wp = modelMatrix * vec4(p, 1.0); vWp = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }`,
+          fragmentShader: `
+            uniform float uTime; uniform float uNightMix; uniform vec3 uRipple;
+            varying vec2 vUv; varying vec3 vWp; varying float vEl;
+            void main() {
+              vec3 sunW = vec3(0.05, 0.25, 0.44); vec3 nigW = vec3(0.025, 0.08, 0.20);
+              vec3 sunG = vec3(0.95, 0.55, 0.28); vec3 nigG = vec3(0.82, 0.90, 1.0);
+              vec3 base = mix(sunW, nigW, uNightMix);
+              vec3 refl = mix(sunG, nigG, uNightMix);
+              float path = exp(-abs(vWp.x) * 0.16);
+              float spark = pow(max(0.0, sin(vWp.z * 2.4 + uTime * 2.1 + vEl * 10.0)), 5.0);
+              vec3 col = base + refl * path * (0.28 + spark * 0.58);
+              float dist = distance(vWp.xz, uRipple.xy);
+              float rad = uRipple.z * 6.5;
+              float ring = exp(-pow((dist - rad) * 2.6, 2.0)) * exp(-uRipple.z * 0.75);
+              col += vec3(0.9, 0.96, 1.0) * ring * 0.85;
+              float foam = smoothstep(0.04, 0.0, vUv.y);
+              col = mix(col, vec3(0.9, 0.94, 0.98), foam * 0.5);
+              gl_FragColor = vec4(col, 0.96);
+            }`
+        });
+
+        // Build Beach Group
+        buildStars(groups.beach);
+        const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 24), new THREE.MeshBasicMaterial({ color: 0xeef4ff }));
+        moonMesh.position.set(0, 8.8, -32); groups.beach.add(moonMesh);
+        const beachOcean = new THREE.Mesh(new THREE.PlaneGeometry(85, 46, 64, 48), oceanMat);
+        beachOcean.rotation.x = -Math.PI / 2; beachOcean.position.set(0, -0.35, -14); groups.beach.add(beachOcean);
+        const wetSand = new THREE.Mesh(new THREE.PlaneGeometry(85, 24), new THREE.MeshStandardMaterial({ color: 0x182236, roughness: 0.3, metalness: 0.3 }));
+        wetSand.rotation.x = -Math.PI / 2; wetSand.position.set(0, -0.4, 8); groups.beach.add(wetSand);
+        for (let i = 0; i < 12; i++) {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 0.44), new THREE.MeshStandardMaterial({ color: 0x463122 }));
+          plank.position.set(0, -0.34, i * 0.65 - 1.5); groups.beach.add(plank);
+        }
+        [[-1.3, 4.5], [1.3, 4.5], [-1.3, 1.2], [1.3, 1.2]].forEach(([lx, lz]) => {
+          const lan = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xffc66d }));
+          lan.position.set(lx, -0.2, lz); groups.beach.add(lan);
+        });
+        groups.beach.add(buildPalm(-6.5, 2.5, -0.18), buildPalm(6.5, 2.2, 0.18));
+        const bf1 = makeSunflower(0.45); bf1.position.set(-2.2, 0.15, 4.5); groups.beach.add(bf1);
+        const bf2 = makeRose(0xb91c3b, 0.45); bf2.position.set(2.2, 0.15, 4.5); groups.beach.add(bf2);
+
+        // Build Konkan Group
+        buildStars(groups.konkan);
+        const celestial = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 24), new THREE.MeshBasicMaterial({ color: 0xffb057 }));
+        celestial.position.set(0, 6.2, -32); groups.konkan.add(celestial);
+        const konkanOcean = new THREE.Mesh(new THREE.PlaneGeometry(85, 46, 64, 48), oceanMat);
+        konkanOcean.rotation.x = -Math.PI / 2; konkanOcean.position.set(0, -0.35, -14); groups.konkan.add(konkanOcean);
+        const konkanSand = new THREE.Mesh(new THREE.PlaneGeometry(85, 22), new THREE.MeshStandardMaterial({ color: 0xc99b5d, roughness: 0.7 }));
+        konkanSand.rotation.x = -Math.PI / 2; konkanSand.position.set(0, -0.4, 8); groups.konkan.add(konkanSand);
+        const boat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.32, 0.55), new THREE.MeshStandardMaterial({ color: 0x4e321e }));
+        boat.position.set(5.2, -0.22, -16); groups.konkan.add(boat);
+        groups.konkan.add(buildPalm(-6.2, 2.2, -0.16), buildPalm(6.8, 1.8, 0.18));
+
+        let rippleStart = performance.now() - 5000;
+        canvas.addEventListener('pointerdown', (e) => {
+          if (sceneMode !== 'konkan') return;
+          pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObject(konkanOcean);
+          if (hits.length > 0) {
+            oceanUniforms.uRipple.value.set(hits[0].point.x, hits[0].point.z, 0);
+            rippleStart = performance.now();
+            state.ripples += 1;
+            const rc = document.getElementById('ripple-count');
+            if (rc) rc.textContent = String(state.ripples);
+          }
+        });
+
+        konkanUpdate = () => {
+          celestial.position.y = 5.2 + state.nightMix * 3.6;
+          celestial.material.color.setHex(state.nightMix > 0.5 ? 0xeef4ff : 0xffb057);
+          konkanSand.material.color.setHex(state.nightMix > 0.5 ? 0x262936 : 0xc99b5d);
+          oceanUniforms.uNightMix.value = sceneMode === 'konkan' ? state.nightMix : 1.0;
+        };
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const dt = clock.getDelta();
+          const t = clock.elapsedTime;
+          groups.bouquet.visible = sceneMode === 'bouquet';
+          groups.beach.visible = sceneMode === 'beach';
+          groups.konkan.visible = sceneMode === 'konkan';
+
+          if (sceneMode === 'bouquet') {
+            camera.position.lerp(new THREE.Vector3(0, 0.35, 5.4), dt * 3);
+            camera.lookAt(0, 0, 0);
+            groups.bouquet.rotation.y = Math.sin(t * 0.4) * 0.22;
+            groups.bouquet.position.y = Math.sin(t * 0.9) * 0.06 + (state.bouquetPhase === 'note' ? 0.3 : -0.1);
+          } else {
+            camera.position.lerp(new THREE.Vector3(0, 2.2, 10.2), dt * 2.5);
+            camera.lookAt(0, 0.5, -10);
+          }
+
+          oceanUniforms.uTime.value = t;
+          oceanUniforms.uRipple.value.z = (performance.now() - rippleStart) / 1000;
+          oceanUniforms.uNightMix.value = sceneMode === 'konkan' ? state.nightMix : 1.0;
+          boat.position.x = 5.2 + Math.sin(t * 0.15) * 1.6;
+
+          petals.forEach((p, idx) => {
+            p.mesh.rotation.x += dt * 0.7; p.mesh.rotation.y += dt * 0.5;
+            if (state.bouquetPhase === 'note' && sceneMode === 'bouquet') {
+              p.mesh.position.z += dt * 2.6;
+            } else {
+              p.mesh.position.y -= p.speed * dt;
+              p.mesh.position.x += Math.sin(t + idx) * dt * 0.15;
+              if (p.mesh.position.y < -3.5) p.mesh.position.y = 3.5;
+            }
+          });
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch {
+        // Fallback radial moonlit backdrop remains visible
+      }
+    }
+
+    // --- PDF Keepsake Generator ---
+    function downloadPdf() {
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+        const paintBg = () => {
+          doc.setFillColor(251, 247, 238); doc.rect(0, 0, pw, ph, 'F');
+          doc.setDrawColor(11, 24, 51); doc.setLineWidth(1.2); doc.rect(9, 9, pw - 18, ph - 18);
+          doc.setDrawColor(196, 160, 96); doc.setLineWidth(0.45); doc.rect(12, 12, pw - 24, ph - 24);
+          doc.setFillColor(220, 230, 247); doc.circle(pw - 24, 22, 5, 'F');
+          doc.setFillColor(251, 247, 238); doc.circle(pw - 22.3, 21, 4.3, 'F');
+        };
+        paintBg();
+        doc.setFont('times', 'italic'); doc.setFontSize(21); doc.setTextColor(11, 24, 51);
+        doc.text('A Little Universe Called Shrawani', pw / 2, 26, { align: 'center' });
+        doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(135, 108, 62);
+        doc.text('A Keepsake Letter — Dedicated to Our Friendship Since 12 March 2022', pw / 2, 32, { align: 'center' });
+        let y = 44;
+        LETTER.forEach((p, idx) => {
+          const clean = p.replace(/\s*❤️\s*/g, '');
+          doc.setFont('times', idx === 0 || idx >= LETTER.length - 2 ? 'italic' : 'normal');
+          doc.setFontSize(11.3); doc.setTextColor(32, 38, 52);
+          const lines = doc.splitTextToSize(clean, pw - 42);
+          if (y + lines.length * 5.6 > ph - 24) { doc.addPage(); paintBg(); y = 24; }
+          doc.text(lines, 21, y);
+          y += lines.length * 5.6 + 3.2;
+        });
+        doc.save('Letter-For-Shrawani.pdf');
+      } else {
+        window.print();
+      }
+    }
+
+    // --- Render Navigation & Views ---
+    function renderNav() {
+      const linksEl = document.getElementById('nav-links');
+      const drawerEl = document.getElementById('mobile-drawer');
+      const html = ROUTES.map((r) => `<a href="#${r.path}" class="nav-link ${state.route === r.path ? 'active' : ''}">${r.label}</a>`).join('');
+      linksEl.innerHTML = html;
+      drawerEl.innerHTML = html;
+      drawerEl.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => drawerEl.classList.remove('open')));
+    }
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-drawer').classList.toggle('open');
+    });
+
+    let clockInterval = null;
+
+    function renderPage() {
+      if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+      const raw = window.location.hash.replace(/^#/, '') || '/';
+      state.route = ROUTES.some((r) => r.path === raw) ? raw : '/';
+      renderNav();
+
+      if (state.route === '/') sceneMode = state.bouquetPhase === 'universe' ? 'beach' : 'bouquet';
+      else if (state.route === '/konkan-dreams') sceneMode = 'konkan';
+      else sceneMode = 'beach';
+      if (konkanUpdate) konkanUpdate();
+
+      const root = document.getElementById('app-root');
+
+      if (state.route === '/') {
+        if (state.bouquetPhase === 'bouquet') {
+          root.innerHTML = `
+            <div class="hero-bottom">
+              <section class="glass" style="max-width:650px;width:100%;text-align:center;">
+                <span class="kicker">A LITTLE UNIVERSE CALLED SHRAWANI</span>
+                <p class="serif" style="font-size:clamp(1.15rem,2.5vw,1.45rem);line-height:1.65;white-space:pre-line;margin:0 0 1.25rem;">Before you explore this little world, I want to give you something...\n\nNot because today is a special occasion, but because your existence itself deserves to be celebrated.</p>
+                <button type="button" class="pill" id="accept-btn">Accept this little bouquet 💐</button>
+              </section>
+            </div>`;
+          document.getElementById('accept-btn').addEventListener('click', () => {
+            state.bouquetPhase = 'note'; renderPage();
+            setTimeout(() => { state.bouquetPhase = 'universe'; renderPage(); }, 3000);
+          });
+        } else if (state.bouquetPhase === 'note') {
+          root.innerHTML = `
+            <div class="hero-bottom" style="align-items:center;">
+              <section class="ivory-paper" style="max-width:500px;text-align:center;">
+                <p class="script" style="font-size:2rem;color:#b91c3b;margin:0 0 0.6rem;">For You, Shrawani...</p>
+                <p class="serif" style="font-size:1.25rem;line-height:1.6;margin:0;">"Some people enter our lives as colleagues, but quietly become home."</p>
+                <p style="font-size:0.84rem;opacity:0.7;margin-top:0.9rem;">Stepping into your moonlit coastline...</p>
+              </section>
+            </div>`;
+        } else {
+          root.innerHTML = `
+            <div class="hero-bottom">
+              <section class="glass" style="max-width:800px;width:100%;text-align:center;">
+                <span class="kicker">✨ A LITTLE UNIVERSE CALLED SHRAWANI</span>
+                <h1 class="title">Shrawani, welcome to your little universe.</h1>
+                <p style="color:var(--moon-silver);line-height:1.7;margin:0 auto 0.85rem;max-width:620px;">A world made of memories, admiration, little things you love and a friendship I will always treasure.</p>
+                <p class="serif" style="font-style:italic;color:var(--champagne);font-size:1.12rem;margin-bottom:1.35rem;">"Somewhere between ordinary conversations and unexpected moments, destiny gifted me a friendship I will always cherish."</p>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.55rem;">
+                  <a href="#/our-story" class="pill">1. Our Beginning</a>
+                  <a href="#/her-world" class="pill">2. Your Little World</a>
+                  <a href="#/konkan-dreams" class="pill">3. Your Happy Place</a>
+                  <a href="#/flower-garden" class="pill">4. Flowers &amp; Promises</a>
+                  <a href="#/my-letter" class="pill">5. My Letter To You</a>
+                  <a href="#/future-memories" class="pill">6. Places Ahead</a>
+                  <a href="#/our-universe" class="pill">7. Friendship Clock &amp; Finale</a>
+                </div>
+              </section>
+            </div>`;
+        }
+      } else if (state.route === '/our-story') {
+        root.innerHTML = `
+          <div class="glass">
+            <span class="kicker">Our Beginning — 12 March 2022</span>
+            <h1 class="title">Where Ordinary Days Quietly Became Home</h1>
+            <p style="color:var(--champagne);">"Some people enter our lives as colleagues, but quietly become home."</p>
+            <blockquote class="shayari">कभी-कभी ज़िंदगी कुछ रिश्ते बिना किसी दस्तक के दे जाती है,
+ना कोई वादा होता है, ना कोई वजह बताती है।
+
+बस एक मुलाक़ात से शुरुआत होती है,
+और देखते ही देखते कोई इंसान ज़िंदगी की सबसे खूबसूरत आदत बन जाता है।
+
+12 मार्च 2022...
+एक तारीख़, जो शायद कैलेंडर के लिए आम थी,
+लेकिन मेरी ज़िंदगी की कहानी में बेहद ख़ास बन गई।</blockquote>
+          </div>
+          ${[
+            ['March 2022', 'Our First Meeting', 'We started our first professional journey at Tata Consultancy Services (TCS), crossing paths as colleagues.'],
+            ['12 March 2022', 'The Beginning of Our Conversations', 'We started talking, sharing conversations and gradually getting to know one another.'],
+            ['Along the Way', 'Colleagues to Close Friends', 'Destiny had a different plan—ordinary conversations quietly grew into deep trust and warmth.'],
+            ['A Rare Bond', 'Best Friends & Chosen Family', 'Friends became best friends—and eventually, one person became family.'],
+            ['Today & Always', 'Still Connected, Still Here', 'Still connected, still caring, still here for each other.']
+          ].map(([d, t, desc]) => `
+            <article class="glass">
+              <span class="kicker" style="color:var(--sunflower);">${d}</span>
+              <h2 class="sub">${t}</h2>
+              <p style="margin:0;line-height:1.75;color:var(--moon-silver);">${desc}</p>
+            </article>`).join('')}
+          <div class="interactive" style="text-align:right;"><a href="#/her-world" class="pill">Next: The Person You Are →</a></div>`;
+      } else if (state.route === '/her-world') {
+        const dish = FOODS[state.foodIdx];
+        const art = ART_GALLERIES[state.artIdx];
+        root.innerHTML = `
+          <div class="glass">
+            <span class="kicker">The Person You Are</span>
+            <h1 class="title">Your Strength, Your Grace &amp; The Little Things That Make You, YOU.</h1>
+          </div>
+          <div class="grid-2">
+            <section class="glass">
+              <span class="kicker" style="color:var(--sunflower);">🌻 Her Professional Excellence</span>
+              <h2 class="sub">A Quiet Fire &amp; Dedication</h2>
+              <p style="white-space:pre-line;line-height:1.8;color:var(--moon-silver);margin:0;">There's something incredibly beautiful about the way you work.\n\nYour dedication isn't something that needs to be announced. It speaks through your actions, your consistency and the effort you put into everything.\n\nI've always admired that fire in you.\n\nNever underestimate how talented, capable and extraordinary you are.</p>
+            </section>
+            <section class="glass">
+              <span class="kicker" style="color:var(--blush);">🌹 Her Family Strength</span>
+              <h2 class="sub">Courage Carried With Warmth</h2>
+              <blockquote class="shayari">कभी अपने हिस्से की खुशियाँ भी दूसरों के नाम कर देती हो,
+अपने दर्द को मुस्कान के पीछे बड़ी ख़ामोशी से छुपा लेती हो।
+
+सबके लिए मज़बूत बनना आसान नहीं होता,
+लेकिन तुम हर दिन जिस तरह सबका साथ निभाती हो,
+वो तुम्हारी खूबसूरती का सबसे अनमोल हिस्सा है।
+
+बस एक बात याद रखना...
+हर बार तुम्हें मज़बूत बनने की ज़रूरत नहीं है।
+कभी थक जाओ, तो तुम्हारे पास भी कोई अपना है।</blockquote>
+            </section>
+          </div>
+          <section class="glass">
+            <span class="kicker">Her Little World — Favourite Flavours</span>
+            <h2 class="sub">The Little Things That Make You, YOU.</h2>
+            <blockquote class="shayari">अगर खुशियों का कोई स्वाद होता ना,
+तो शायद उसमें तुम्हारे पसंदीदा खाने की खुशबू होती।
+
+तुम्हारा खाना पसंद करना भी अपने आप में एक अलग ही कहानी है।
+
+और सच कहूँ...
+तुम्हारे लिए बना हुआ घर का खाना शायद किसी फाइव-स्टार डिश से भी ज़्यादा ख़ास होगा।</blockquote>
+            <div class="grid-3" style="margin-top:1rem;">
+              ${FOODS.map((f, i) => `
+                <button type="button" class="glass food-card" data-i="${i}" style="margin:0;text-align:left;border-color:${i === state.foodIdx ? f.color : 'rgba(220,230,247,0.16)'};">
+                  <div style="font-size:1.5rem;margin-bottom:0.3rem;">🍽️</div>
+                  <strong class="serif" style="font-size:1.3rem;display:block;color:#fff;">${f.name}</strong>
+                  <span style="font-size:0.82rem;color:var(--champagne);">${f.sub}</span>
+                </button>`).join('')}
+            </div>
+            <p style="margin:1rem 0 0;color:var(--moon-silver);"><strong style="color:var(--sunflower);">${dish.name}:</strong> ${dish.note}</p>
+          </section>
+          <section class="glass">
+            <span class="kicker">Her Blogging Journey</span>
+            <h2 class="sub">Stories Through Your Lens &amp; Words 📸</h2>
+            <p style="white-space:pre-line;line-height:1.8;color:var(--moon-silver);">एक नई शुरुआत, नए सपने और अपनी दुनिया को शब्दों और तस्वीरों में सजाने की कोशिश।\n\nI hope your little blogging journey grows into something beautiful.\n\nKeep creating. Keep exploring. Keep showing the world your perspective.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+              ${['Travel', 'Family', 'Shopping', 'Festivals', 'Lifestyle'].map((t) => `<span class="nav-link active">${t}</span>`).join('')}
+            </div>
+          </section>
+          <section class="glass">
+            <span class="kicker">Her Artistic Studio</span>
+            <h2 class="sub">Colours, Craft &amp; Quiet Magic 🎨</h2>
+            <blockquote class="shayari">तुम्हारे हाथों में सिर्फ़ कला नहीं, एक अलग ही जादू है।
+
+कभी रंगों से कहानियाँ बनाती हो,
+कभी छोटी-छोटी चीज़ों को खूबसूरत बना देती हो,
+और कभी अपने अंदाज़ से हर माहौल में जान डाल देती हो।
+
+तुम्हारे अंदर एक कलाकार बसता है, Shrawani.</blockquote>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:1rem 0;">
+              ${ART_GALLERIES.map((g, i) => `<button type="button" class="pill art-tab" data-i="${i}" style="padding:0.5rem 1rem;${i === state.artIdx ? 'border-color:#f6c431;' : 'opacity:0.75;'}">${g.title}</button>`).join('')}
+            </div>
+            <div style="padding:1.1rem;border-radius:14px;background:rgba(7,16,34,0.65);border:1px solid rgba(230,197,135,0.28);">
+              <h3 class="serif" style="margin:0 0 0.4rem;color:var(--sunflower);font-size:1.4rem;">${art.title}</h3>
+              <p style="margin:0 0 0.7rem;color:var(--moon-silver);">${art.text}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${art.skills.map((s) => `<span class="nav-link active">${s}</span>`).join('')}</div>
+            </div>
+          </section>
+          <div class="interactive" style="text-align:right;"><a href="#/konkan-dreams" class="pill">Next: Your Happy Place →</a></div>`;
+        root.querySelectorAll('.food-card').forEach((b) => b.addEventListener('click', () => { state.foodIdx = Number(b.dataset.i); renderPage(); }));
+        root.querySelectorAll('.art-tab').forEach((b) => b.addEventListener('click', () => { state.artIdx = Number(b.dataset.i); renderPage(); }));
+      } else if (state.route === '/konkan-dreams') {
+        root.innerHTML = `
+          <div class="glass" style="max-width:620px;">
+            <span class="kicker">Her Happy Place — Konkan Coastline</span>
+            <h1 class="title">The Sea, The Breeze &amp; Pure Freedom</h1>
+            <p style="color:var(--sunflower);font-size:0.88rem;">🌊 Tap directly on the 3D ocean waves behind this card to create ripples (<span id="ripple-count">${state.ripples}</span>)</p>
+            <div style="margin:1rem 0;">
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--moon-silver);">
+                <span>☀️ Golden Sunset</span><span>🌙 Moonlit Night</span>
+              </div>
+              <input type="range" id="sky-slider" min="0" max="1" step="0.01" value="${state.nightMix}" style="width:100%;accent-color:#f6c431;" />
+            </div>
+            <blockquote class="shayari">किसी की पसंदीदा जगह सिर्फ़ एक जगह नहीं होती,
+वो एक एहसास होती है।
+
+और तुम्हारे लिए शायद समंदर ऐसा ही है।
+
+लहरों की आवाज़, ठंडी हवा, पानी में उतरने की खुशी,
+और कुछ पल जहाँ दुनिया की सारी परेशानियाँ पीछे छूट जाती हैं।
+
+I hope life takes you to countless beautiful beaches, Shrawani.
+
+May you always find reasons to smile as freely as the waves dance.</blockquote>
+            <a href="#/flower-garden" class="pill">Next: Flower Garden &amp; Promises →</a>
+          </div>`;
+        document.getElementById('sky-slider').addEventListener('input', (e) => {
+          state.nightMix = parseFloat(e.target.value);
+          if (konkanUpdate) konkanUpdate();
+        });
+      } else if (state.route === '/flower-garden') {
+        const fl = FLOWERS[state.flowerIdx];
+        root.innerHTML = `
+          <section class="glass">
+            <span class="kicker">Special Addition — Interactive Flower Garden</span>
+            <h1 class="title">A Bouquet of Everything I Admire About You.</h1>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:1rem 0;">
+              ${FLOWERS.map((f, i) => `<button type="button" class="pill fl-btn" data-i="${i}" style="padding:0.5rem 1rem;border-color:${i === state.flowerIdx ? f.color : 'rgba(220,230,247,0.2)'};">🌸 ${f.name}</button>`).join('')}
+            </div>
+            <div style="padding:1.25rem;border-radius:14px;background:rgba(7,16,34,0.6);border:1px solid ${fl.color};">
+              <span class="kicker" style="color:${fl.color};">${fl.name}</span>
+              <h2 class="sub">${fl.quality}</h2>
+              <p style="margin:0;line-height:1.75;color:var(--moon-silver);">${fl.note}</p>
+            </div>
+          </section>
+          <section class="glass">
+            <span class="kicker">Things I Want You To Know</span>
+            <h2 class="sub">A Collection of Little Promises</h2>
+            <div class="grid-2">
+              ${PROMISES.map((pr, i) => {
+                const open = state.openedPromises.has(i);
+                return `<button type="button" class="glass prom-btn" data-i="${i}" style="margin:0;text-align:left;background:${open ? 'rgba(251,247,238,0.95)' : ''};color:${open ? '#0b1833' : '#fff'};">
+                  <span class="kicker" style="color:${open ? '#b91c3b' : '#e6c587'};">Promise #${i + 1}</span>
+                  <span class="serif" style="font-size:1.2rem;">${open ? pr : 'Tap to unfold this note...'}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <p class="serif" style="text-align:center;color:var(--champagne);font-style:italic;font-size:1.25rem;white-space:pre-line;margin:1.5rem 0 0;">Some promises don't need a date, a signature or an occasion.\n\nThey simply come from the heart.</p>
+          </section>
+          <div class="interactive" style="text-align:right;"><a href="#/my-letter" class="pill">Next: Open My Letter →</a></div>`;
+        root.querySelectorAll('.fl-btn').forEach((b) => b.addEventListener('click', () => { state.flowerIdx = Number(b.dataset.i); renderPage(); }));
+        root.querySelectorAll('.prom-btn').forEach((b) => b.addEventListener('click', () => { state.openedPromises.add(Number(b.dataset.i)); renderPage(); }));
+      } else if (state.route === '/my-letter') {
+        if (!state.letterOpen) {
+          root.innerHTML = `
+            <div class="glass" style="max-width:540px;margin:2rem auto;text-align:center;padding:2.4rem 1.5rem;">
+              <span class="kicker">My Letter To You</span>
+              <p class="script" style="font-size:2.1rem;color:var(--champagne);margin:0 0 0.7rem;">For Shrawani ✉️</p>
+              <p style="color:var(--moon-silver);line-height:1.7;margin-bottom:1.5rem;">On a moonlit beach by a warm glowing lantern and red roses, this letter is waiting for you.</p>
+              <button type="button" class="pill" id="open-letter-btn">Open My Letter</button>
+            </div>`;
+          document.getElementById('open-letter-btn').addEventListener('click', () => { state.letterOpen = true; renderPage(); });
+        } else {
+          root.innerHTML = `
+            <article class="ivory-paper" style="max-width:780px;margin:0 auto 1.5rem;">
+              <p class="script" style="font-size:2.1rem;color:#b91c3b;margin:0 0 1rem;">${LETTER[0]}</p>
+              ${LETTER.slice(1, -1).map((p) => `<p class="serif" style="font-size:1.15rem;line-height:1.78;margin:0 0 0.9rem;">${p}</p>`).join('')}
+              <p class="script" style="font-size:1.9rem;color:#0b1833;margin:1.3rem 0 0;">${LETTER[LETTER.length - 1]}</p>
+              <div class="no-print" style="margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid rgba(11,24,51,0.16);display:flex;flex-wrap:wrap;gap:0.85rem;justify-content:space-between;align-items:center;">
+                <button type="button" id="pdf-btn" style="padding:0.85rem 1.45rem;border-radius:999px;border:none;background:#0b1833;color:#fbf9f5;font-weight:600;">⬇ Keep This Letter Forever (PDF)</button>
+                <a href="#/future-memories" style="color:#b91c3b;font-weight:600;">Next: Places Still Waiting →</a>
+              </div>
+            </article>`;
+          document.getElementById('pdf-btn').addEventListener('click', downloadPdf);
+        }
+      } else if (state.route === '/future-memories') {
+        const d = DESTINATIONS[state.destIdx];
+        root.innerHTML = `
+          <div class="glass">
+            <span class="kicker">Places We Still Have To Explore</span>
+            <h1 class="title">Some Beautiful Days Are Still Waiting For Us.</h1>
+            <div class="grid-2">
+              <div class="map-box">
+                ${DESTINATIONS.map((item, i) => `<button type="button" class="map-pin ${i === state.destIdx ? 'active' : ''}" data-i="${i}" style="left:${item.x}%;top:${item.y}%;">📍 ${item.title.split(' ')[0]}</button>`).join('')}
+              </div>
+              <div style="display:flex;flex-direction:column;justify-content:center;">
+                <span class="kicker" style="color:var(--sunflower);">${d.region}</span>
+                <h2 class="sub">${d.title}</h2>
+                <p style="color:var(--moon-silver);line-height:1.75;">${d.note}</p>
+              </div>
+            </div>
+            <p class="serif" style="text-align:center;color:var(--champagne);font-size:1.22rem;white-space:pre-line;margin:1.5rem 0 0;">Some memories are behind us, some are being created right now, and some beautiful chapters are still waiting for us.\n\nMay the road ahead bring you countless reasons to smile.</p>
+          </div>
+          <div class="interactive" style="text-align:right;"><a href="#/our-universe" class="pill">Final Scene: Under The Same Moon →</a></div>`;
+        root.querySelectorAll('.map-pin').forEach((b) => b.addEventListener('click', () => { state.destIdx = Number(b.dataset.i); renderPage(); }));
+      } else if (state.route === '/our-universe') {
+        root.innerHTML = `
+          <section class="glass" style="text-align:center;">
+            <span class="kicker">Our Friendship Clock — Since 12 March 2022 · 00:00:00 IST (Asia/Kolkata)</span>
+            <div class="clock-grid">
+              <div class="clock-box"><div class="clock-num" id="c-days">0</div><div class="kicker" style="margin:0.3rem 0 0;">Total Days</div></div>
+              <div class="clock-box"><div class="clock-num" id="c-hours">0</div><div class="kicker" style="margin:0.3rem 0 0;">Total Hours</div></div>
+              <div class="clock-box"><div class="clock-num" id="c-mins">0</div><div class="kicker" style="margin:0.3rem 0 0;">Total Minutes</div></div>
+              <div class="clock-box"><div class="clock-num" id="c-secs">0</div><div class="kicker" style="margin:0.3rem 0 0;">Total Seconds</div></div>
+            </div>
+            <p class="serif" style="font-size:1.18rem;line-height:1.75;white-space:pre-line;color:var(--moon-silver);margin:0;">Time keeps moving, calendars keep changing, years keep passing...\n\nBut some connections never become ordinary.\n\nAnd ours is one of those.</p>
+          </section>
+          <section class="glass" style="text-align:center;">
+            <span class="kicker">Final Scene — Under The Same Moon</span>
+            <blockquote class="shayari" style="text-align:left;">ना हर रिश्ता नाम का मोहताज होता है,
+ना हर अपना खून का रिश्तेदार होता है।
+
+कुछ लोग मिलते हैं ज़िंदगी के सफ़र में,
+और फिर उनका होना ही सबसे बड़ा उपहार होता है।
+
+तुम्हारी हँसी हमेशा सलामत रहे,
+तुम्हारे सपनों को हर आसमान मिले।
+
+और जब भी ज़िंदगी थोड़ी मुश्किल लगे,
+याद रखना...
+तुम्हारे साथ चलने वाला एक दोस्त हमेशा तुम्हारी ख़ुशी की दुआ करेगा।</blockquote>
+            <h1 class="title" style="margin-top:1.5rem;">THANK YOU FOR BEING YOU, SHRAWANI.</h1>
+            <p class="serif" style="font-size:1.25rem;color:var(--champagne);">"From a colleague I met in 2022, to a person I'll always call family."</p>
+            <p style="color:var(--moon-silver);margin-bottom:1.4rem;">"Somewhere under the same moon, our friendship will always have its own little universe."</p>
+            <button type="button" class="pill" id="replay-btn">Replay Our Little Universe ❤️</button>
+          </section>`;
+        const START_MS = new Date('2022-03-12T00:00:00+05:30').getTime();
+        const tick = () => {
+          const s = Math.max(0, Math.floor((Date.now() - START_MS) / 1000));
+          const dEl = document.getElementById('c-days');
+          if (!dEl) return;
+          dEl.textContent = Math.floor(s / 86400).toLocaleString('en-IN');
+          document.getElementById('c-hours').textContent = Math.floor(s / 3600).toLocaleString('en-IN');
+          document.getElementById('c-mins').textContent = Math.floor(s / 60).toLocaleString('en-IN');
+          document.getElementById('c-secs').textContent = s.toLocaleString('en-IN');
+        };
+        tick();
+        clockInterval = setInterval(tick, 1000);
+        document.getElementById('replay-btn').addEventListener('click', () => {
+          state.bouquetPhase = 'bouquet';
+          window.location.hash = '#/';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('hashchange', renderPage);
+    init3D();
+    renderPage();
+  </script>
+</body>
+</html>
